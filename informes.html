@@ -44,7 +44,7 @@ input.c{width:100%;box-sizing:border-box;border:0;background:transparent;font:in
 .sl.w2{grid-column:1/-1}
 .bt{position:absolute;top:4px;right:4px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:calc(100% - 8px);z-index:2}
 .bt button{padding:2px 6px;font-size:12px}
-input.cp{background:#cfe2f3;color:#003366;text-align:center;height:20px;border:0;border-top:1px solid #b0c4de;width:100%;box-sizing:border-box;font:inherit}
+input.cp,textarea.cp{background:#cfe2f3;color:#003366;text-align:center;height:20px;border:0;border-top:1px solid #b0c4de;width:100%;box-sizing:border-box;font:inherit}textarea.cp{height:auto;resize:none;overflow:hidden;line-height:1.25;padding:2px 3px;display:block}
 .cap .ui{display:none!important}
 table.tt td.eqc{background:#cfe2f3;color:#003366;text-align:center;font-weight:700;width:64px;vertical-align:top}
 table.tt .eb{width:64px}table.tt th.eh{width:64px;text-align:center}table.tt .dsh{text-align:center}
@@ -65,7 +65,7 @@ table.tt td:nth-child(5){flex:0 0 32px;order:3}
 table.tt td:nth-child(4){flex:0 0 100%;order:4}
 table.tt td:nth-child(4)::before{content:'Observaciones';display:block;font-size:11px;color:#667}
 }
-@media(max-width:640px){.pg{font-size:14px}.ed,input.c,input.cp,.ttl,select.cm{font-size:16px}.gr{grid-template-columns:1fr}.bt button{padding:6px 9px;font-size:14px}.ttl{font-size:17px}.info th{width:36%}.hd img{height:28px}.hd span{font-size:9px}button{padding:8px 12px}.add{padding:6px 10px;font-size:13px}.xb{font-size:18px;padding:0 8px}.x{width:34px}.n{width:30px}#bar b.tl{flex-basis:100%}}
+@media(max-width:640px){.pg{font-size:14px}.ed,input.c,input.cp,textarea.cp,.ttl,select.cm{font-size:16px}.gr{grid-template-columns:1fr}.bt button{padding:6px 9px;font-size:14px}.ttl{font-size:17px}.info th{width:36%}.hd img{height:28px}.hd span{font-size:9px}button{padding:8px 12px}.add{padding:6px 10px;font-size:13px}.xb{font-size:18px;padding:0 8px}.x{width:34px}.n{width:30px}#bar b.tl{flex-basis:100%}}
 @media print{#bar,#msg,.ui{display:none!important}}
 
 .lgw{display:flex;align-items:center;gap:8px}.hd img{max-width:150px;object-fit:contain}.lgb button{font-size:11px;padding:1px 6px;margin-left:4px}
@@ -159,11 +159,16 @@ const bulT=(k,h)=>`<tr><th class="sb hh" colspan="2">${h}</th></tr>${S[k].map((t
 // ===== Registro fotográfico: hojas con 1 a 6 lugares; el espacio se reparte entre los lugares que hay =====
 // Geometría en dxa (1 dxa = 1/20 pt), común a pantalla, Word y PDF: así lo que se ve es lo que sale.
 const LAY={1:[1],2:[1,1],3:[2,1],4:[2,2],5:[2,2,1],6:[2,2,2]},CAPH=300,TOTH=13200,PWD=10320;
-const geoR=(rows,tot)=>{const rh=tot/rows.length-CAPH,o=[];rows.forEach(cn=>{for(let c=0;c<cn;c++)o.push({cn,cw:PWD/cn,rh})});return o};
+const capH=n=>CAPH+210*(Math.min(3,Math.max(1,n))-1),_cx=document.createElement('canvas').getContext('2d');
+// Cantidad de renglones que ocupa un epígrafe en una celda de ancho cw (dxa); mismo cálculo para pantalla, Word y PDF
+function capN(t,cw){_cx.font='8.5px Arial';const mw=cw/20-8;let n=0;for(const para of String(t||'').split('\n')){let ln='',c=0;for(const w of para.split(' ')){const q=ln?ln+' '+w:w;if(ln&&_cx.measureText(q).width>mw){c++;ln=w}else ln=q}n+=c+1}return Math.min(3,Math.max(1,n))}
+function sheetCH(arr,s,rows){let k=s,m=1;rows.forEach(cn=>{for(let c=0;c<cn;c++){const f=arr[k++];if(f)m=Math.max(m,capN(f.cap,PWD/cn))}});return capH(m)}
+const geoR=(rows,tot,ch=CAPH)=>{const rh=tot/rows.length-ch,o=[];rows.forEach(cn=>{for(let c=0;c<cn;c++)o.push({cn,cw:PWD/cn,rh})});return o};
 const boxOf=g=>({w:g.cw-120,h:g.rh-180});
-const ATSG=geoR([2],TOTH);
+const ATSG=()=>geoR([2],TOTH,sheetCH(S.ats,0,[2]));
 const fpg=()=>{const o=[];let s=0;S.fpl.forEach(n=>{o.push([s,n]);s+=n});return o};
-function slotG(k,i){if(k=='ats')return ATSG[i];const[s,n]=fpg().find(([s,n])=>i>=s&&i<s+n);return geoR(LAY[n],TOTH)[i-s]}
+function sheetOf(k,i){if(k=='ats')return{arr:S.ats,s:0,rows:[2]};const[s,n]=fpg().find(([s,n])=>i>=s&&i<s+n);return{arr:S.fotos,s,rows:LAY[n]}}
+function slotG(k,i){const o=sheetOf(k,i);return geoR(o.rows,TOTH,sheetCH(o.arr,o.s,o.rows))[i-o.s]}
 // Ajuste de una foto girada/ampliada dentro de su caja (unidades: ancho de caja = 1)
 function fitF(f,b){const A=b.w/b.h,rot=((f.rot||0)%360+360)%360,q=rot%180,sw=q?f.h:f.w,sh=q?f.w:f.h,s0=Math.min(1/sw,(1/A)/sh),s=s0*(f.z||1),dw=sw*s,dh=sh*s;
  return{s0,s,rot,wp:f.w*s*100,mx:Math.max(0,(dw-1)/2),my:Math.max(0,(A*dh-1)/2),cover:Math.max(1/sw,(1/A)/sh)/s0}}
@@ -176,9 +181,9 @@ const slot=(k,i,g,n)=>{const f=S[k][i],b=boxOf(g),t=f.src?fitF(f,b):null,p=k+'.'
  const imgH=f.src?`<img src="${f.src}" draggable="false" data-pan="${p}" style="width:${t.wp}%;left:${50+(f.px||0)*100}%;top:${50+(f.py||0)*100}%;transform:translate(-50%,-50%) rotate(${t.rot}deg)">`:'<span class="ph">Sin imagen</span>';
  const tools=f.src?`<button data-rot="${p}:-90" title="Girar 90° a la izquierda">⟲</button><button data-rot="${p}:90" title="Girar 90° a la derecha">⟳</button><button data-zm="${p}:-1" title="Achicar">−</button><button data-zm="${p}:1" title="Agrandar dentro del área">+</button><button data-zm="${p}:0" title="Llenar el área (recorta los bordes)">⛶</button>`:'';
  const rm=f.src?`<button data-rm="${p}" title="${k=='fotos'&&n>1?'Quita la foto y reparte el espacio entre las restantes':'Quitar la foto'}">Eliminar</button>`:(k=='fotos'&&n>1?`<button data-rm="${p}" title="Quita este lugar y reparte el espacio entre los restantes">Quitar lugar</button>`:'');
- return `<div class="sl${g.cn==1?' w2':''}"><div class="im" style="aspect-ratio:${g.cw}/${g.rh}"><div class="bx${z>1?' zm':''}" data-bw="${b.w}" data-bh="${b.h}" style="left:${ph}%;right:${ph}%;top:${pv}%;bottom:${pv}%">${imgH}</div><div class="ui bt"><button data-up="${p}">${f.src?'Reemplazar':'Cargar'}</button>${rm}${f.src&&k=='fotos'?`<select class="cs" data-cs="${p}" title="Elegir epígrafe">${capOpts()}</select>`:''}${tools}</div></div><input class="cp" data-p="${p}.cap" value="${esc(f.cap)}" placeholder="Epígrafe" list="dlcap"></div>`};
+ return `<div class="sl${g.cn==1?' w2':''}"><div class="im" style="aspect-ratio:${g.cw}/${g.rh}"><div class="bx${z>1?' zm':''}" data-bw="${b.w}" data-bh="${b.h}" style="left:${ph}%;right:${ph}%;top:${pv}%;bottom:${pv}%">${imgH}</div><div class="ui bt"><button data-up="${p}">${f.src?'Reemplazar':'Cargar'}</button>${rm}${f.src&&k=='fotos'?`<select class="cs" data-cs="${p}" title="Elegir epígrafe">${capOpts()}</select>`:''}${tools}</div></div><textarea class="cp" rows="${capN(f.cap,g.cw)}" data-p="${p}.cap" placeholder="Epígrafe">${esc(f.cap)}</textarea></div>`};
 const CM={te:'Equipo + tarea',t:'Solo la tarea',e:'Solo el nombre del equipo'};
-const fotoPg=(p,s,n)=>`<section class="pg" ${p?'data-p2="1"':''}>${HDR(0)}<h3 class="fh">6. REGISTRO FOTOGRÁFICO${p?' (continuación)':''} <button class="ui add" data-multi="1">Cargar varias fotos</button><label class="ui" style="font-weight:400;font-size:11px">Fotos en esta hoja: <select class="cm" data-fn="${p}">${[1,2,3,4,5,6].map(v=>`<option value="${v}"${v==n?' selected':''}>${v}</option>`).join('')}</select></label>${p?'':`<label class="ui" style="font-weight:400;font-size:11px">Epígrafe automático: <select class="cm" data-cm="1">${Object.entries(CM).map(([v,l])=>`<option value="${v}"${S.capMode==v?' selected':''}>${l}</option>`).join('')}</select></label>`}<button class="ui add" data-pgadd="1">+ Hoja</button>${S.fpl.length>1?`<button class="ui add" data-pgrm="${p}">Quitar hoja</button>`:''}</h3><div class="gr">${geoR(LAY[n],TOTH).map((g,j)=>slot('fotos',s+j,g,n)).join('')}</div></section>`;
+const fotoPg=(p,s,n)=>`<section class="pg" ${p?'data-p2="1"':''}>${HDR(0)}<h3 class="fh">6. REGISTRO FOTOGRÁFICO${p?' (continuación)':''} <button class="ui add" data-multi="1">Cargar varias fotos</button><label class="ui" style="font-weight:400;font-size:11px">Fotos en esta hoja: <select class="cm" data-fn="${p}">${[1,2,3,4,5,6].map(v=>`<option value="${v}"${v==n?' selected':''}>${v}</option>`).join('')}</select></label>${p?'':`<label class="ui" style="font-weight:400;font-size:11px">Epígrafe automático: <select class="cm" data-cm="1">${Object.entries(CM).map(([v,l])=>`<option value="${v}"${S.capMode==v?' selected':''}>${l}</option>`).join('')}</select></label>`}<button class="ui add" data-pgadd="1">+ Hoja</button>${S.fpl.length>1?`<button class="ui add" data-pgrm="${p}">Quitar hoja</button>`:''}</h3><div class="gr" data-ch="${sheetCH(S.fotos,s,LAY[n])}">${geoR(LAY[n],TOTH,sheetCH(S.fotos,s,LAY[n])).map((g,j)=>slot('fotos',s+j,g,n)).join('')}</div></section>`;
 function tareasT(){let n=0;
  const bt=k=>`<span class="ui eb2"><button data-add="${k}">+</button><button data-sub="${k}">−</button></span>`;
  const row=(c0,k,r,i)=>`<tr>${c0}<td class="n">${++n}</td><td>${ed(k+'.'+i+'.0',r[0])}</td><td>${ed(k+'.'+i+'.1',r[1])}</td>${delB(k,i)}</tr>`;
@@ -196,7 +201,7 @@ $('#wrap').innerHTML=`<section class="pg">${HDR(1)}<input class="ttl" data-p="ti
 <h3>3. DIFICULTADES DE LA JORNADA</h3>${numT('dif','DIFICULTADES ENCONTRADAS')}
 <h3>4. SUGERENCIAS / OPORTUNIDADES DE MEJORA / CONSIDERACIONES PARA TAREAS PRÓXIMAS</h3>${numT('sug','DESCRIPCIÓN')}
 <h3>5. SEGURIDAD</h3>${numT('seg','DESCRIPCIÓN')}</section>${fpg().map(([s,n],p)=>fotoPg(p,s,n)).join('')}
-<section class="pg" data-ats="1">${HDR(0)}<h3>ANEXO REGISTRO DEL ATS</h3><div class="gr">${slot('ats',0,ATSG[0],2)}${slot('ats',1,ATSG[1],2)}</div></section>`;
+<section class="pg" data-ats="1">${HDR(0)}<h3>ANEXO REGISTRO DEL ATS</h3><div class="gr" data-ch="${sheetCH(S.ats,0,[2])}">${(G=>slot('ats',0,G[0],2)+slot('ats',1,G[1],2))(ATSG())}</div></section>`;
  let dl=document.getElementById('dlcap');if(!dl){dl=document.createElement('datalist');dl.id='dlcap';document.body.appendChild(dl)}
  dl.innerHTML=[...capList(),...eqCaps()].map(c=>`<option value="${esc(c)}">`).join('');fmtState()}
 
@@ -204,7 +209,9 @@ $('#wrap').innerHTML=`<section class="pg">${HDR(1)}<input class="ttl" data-p="ti
 document.addEventListener('input',e=>{const t=e.target,p=t.dataset&&t.dataset.p;if(!p)return;const now=Date.now();
  if(p!==lastP||now-lastT>2000)snap();lastP=p;lastT=now;
  set(p,t.dataset.r?ser(walkRuns(t,{},[])):t.value);
- if(/\.cap$/.test(p))get(p.slice(0,-4)).auto=0;persist()});
+ if(/\.cap$/.test(p)){get(p.slice(0,-4)).auto=0;persist();if(t.tagName=='TEXTAREA'){const[k,ix]=p.split('.'),i=+ix,o=sheetOf(k,i),ch=sheetCH(o.arr,o.s,o.rows),gr=t.closest('.gr'),old=gr&&gr.dataset.ch?+gr.dataset.ch:null;
+  if(old!=null&&old!=ch){const a=t.selectionStart;R();const n=document.querySelector(`textarea[data-p="${p}"]`);if(n){n.focus();n.setSelectionRange(a,a)}}else t.rows=capN(t.value,slotG(k,i).cw)}return}persist()});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches&&e.target.matches('textarea.cp'))e.preventDefault()});
 document.addEventListener('paste',e=>{const t=e.target.closest&&e.target.closest('.ed');if(!t)return;e.preventDefault();const s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
 // Barra de formato
 function fmt(cmd){const a=document.activeElement;if(!a||!a.classList.contains('ed')){msg('Tocá dentro de un campo de texto y seleccioná lo que querés formatear.');return}
@@ -273,12 +280,12 @@ async function mkDocx(){
  const bl=a=>cell(a.map(t=>RP(t,{numbering:{reference:'b',level:0}})),W);
  const typ=d=>d.startsWith('data:image/png')?'png':'jpg';
  const img=(f,bw,bh)=>{const r=Math.min(bw/f.w,bh/f.h);return new ImageRun({type:typ(f.src),data:u8(f.src),transformation:{width:Math.round(f.w*r),height:Math.round(f.h*r)}})};
- const mkGrid=async(arr,rows)=>{const G=geoR(rows,TOTH),trs=[];let k=0;
+ const mkGrid=async(arr,rows)=>{const CHh=sheetCH(arr,0,rows),G=geoR(rows,TOTH,CHh),trs=[];let k=0;
    for(const cn of rows){const cells=[],caps=[],rh=G[k].rh;
     for(let c=0;c<cn;c++){const f=arr[k],g=G[k];k++;const b=boxOf(g),fb=f.src?await baked(f,g):f,sp=cn==1?2:1;
      cells.push(new TableCell({width:{size:g.cw,type:WidthType.DXA},columnSpan:sp,borders:bs,margins:{top:60,bottom:60,left:60,right:60},verticalAlign:VerticalAlign.CENTER,children:[new Paragraph({alignment:ctr,spacing:{after:0},children:f.src?[img(fb,b.w/15,b.h/15)]:[]})]}));
      caps.push(cell([P(f.cap||'',{color:NV},{alignment:ctr})],g.cw,{shading:fl('CFE2F3'),columnSpan:sp}))}
-    trs.push(new TableRow({cantSplit:true,height:{value:Math.round(rh),rule:HeightRule.EXACT},children:cells}),new TableRow({cantSplit:true,height:{value:CAPH,rule:HeightRule.EXACT},children:caps}))}
+    trs.push(new TableRow({cantSplit:true,height:{value:Math.round(rh),rule:HeightRule.EXACT},children:cells}),new TableRow({cantSplit:true,height:{value:CHh,rule:HeightRule.EXACT},children:caps}))}
    return tb([5160,5160],trs)};
  const lg=S.logo?u8(S.logo.src):null,lr=S.logo?Math.min(150/S.logo.w,38/S.logo.h):1,lgDim=S.logo?{width:Math.round(S.logo.w*lr),height:Math.round(S.logo.h*lr)}:{width:1,height:1},hcs=[3400,W-3400];
  const header=new Header({children:[tb(hcs,[new TableRow({children:[new TableCell({width:{size:hcs[0],type:WidthType.DXA},borders:nb,margins:{top:0,bottom:40,left:0,right:0},children:[new Paragraph({spacing:{after:0},children:lg?[new ImageRun({type:'png',data:lg,transformation:lgDim})]:[]})]}),new TableCell({width:{size:hcs[1],type:WidthType.DXA},borders:nb,verticalAlign:VerticalAlign.CENTER,children:[new Paragraph({alignment:AlignmentType.RIGHT,spacing:{after:0},children:[new TextRun({text:S.hdr||'',font:F,size:16,italics:true,color:'A6A6A6'})]})]})]})])]});
@@ -337,13 +344,13 @@ async function mkPdf(){
  const zb=i=>i%2?'F9FAFB':'FFFFFF';
  const numT=(h,it)=>{row([hd('#',40,'c'),hd(h,CW-40)],12.5,20);it.forEach((t,i)=>row([{w:40,t:String(i+1),al:'c',fill:zb(i)},{w:CW-40,h:t,fill:zb(i)}]))};
  const bulT=(h,it)=>{row([hd(h,CW)],12.5,20);it.forEach(t=>row([{w:CW,h:t,bul:1}]))};  const img=async(f,x,yTop,w,h)=>{if(!f.src)return;const b=u8(f.src),im=f.src.startsWith('data:image/png')?await doc.embedPng(b):await doc.embedJpg(b),r=Math.min((w-6)/im.width,(h-9)/im.height),iw=im.width*r,ih=im.height*r;pg.drawImage(im,{x:x+(w-iw)/2,y:yTop-h+(h-ih)/2,width:iw,height:ih})};
-  const grid=async(arr,rows)=>{const G=geoR(rows,TOTH),sc=.05,ch=CAPH*sc;let k=0;
+  const grid=async(arr,rows)=>{const CHh=sheetCH(arr,0,rows),G=geoR(rows,TOTH,CHh),sc=.05,ch=CHh*sc;let k=0;
    for(const cn of rows){const ih=G[k].rh*sc;need(ih+ch);
     for(let c=0;c<cn;c++){const f=arr[k],g=G[k];k++;const w=CW/cn,x=M+c*w;
      pg.drawRectangle({x,y:y-ih,width:w,height:ih,borderColor:hx(BD),borderWidth:.6});
      if(f.src)await img(await baked(f,g),x,y,w,ih);
      pg.drawRectangle({x,y:y-ih-ch,width:w,height:ch,color:hx('CFE2F3'),borderColor:hx(BD),borderWidth:.6});
-     const cp=wrap(f.cap||'',fR,SZ,w-8)[0]||'',tw=fR.widthOfTextAtSize(cp,SZ);if(cp)pg.drawText(cp,{x:x+(w-tw)/2,y:y-ih-11,size:SZ,font:fR,color:hx(NV)})}
+     const cl=wrap(f.cap||'',fR,SZ,w-8).slice(0,3),y0=(ch-(Math.max(1,cl.length)-1)*LH)/2+3.5;cl.forEach((cp,j)=>{const tw=fR.widthOfTextAtSize(cp,SZ);if(cp)pg.drawText(cp,{x:x+(w-tw)/2,y:y-ih-y0-j*LH,size:SZ,font:fR,color:hx(NV)})})}
     y-=ih+ch}};
  newPage();
  const tt=san(S.titulo);pg.drawText(tt,{x:(PW-fB.widthOfTextAtSize(tt,14))/2,y:y-14,size:14,font:fB,color:hx(NV)});y-=26;

@@ -4,7 +4,7 @@
    ============================================================ */
 window.APP = {
   nombre: 'Planillas de mantenimiento',
-  subtitulo: 'Mantenimiento reactivo · Ezeiza',
+  subtitulo: 'Mantenimiento Reactivo',
 
   /* CLAVE DE ACCESO. No está escrita en claro: es una huella (hash).
      Clave inicial: Ezeiza2026  → cambiala con clave.html (ver la guía). */
