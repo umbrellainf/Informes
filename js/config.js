@@ -15,8 +15,9 @@ window.APP = {
 
   /* PLANILLAS DEL MENÚ. Para sumar una nueva: copiá un bloque, cambiá los
      textos y el archivo, y agregá ese archivo a la lista de sw.js. */
-  modulos: [
+ modulos: [
     { id: 'informes',  titulo: 'Informes diarios',            detalle: 'Informe de trabajo diario con fotos, ATS y descarga en Word o PDF.', url: 'informes.html',  icono: 'informe' },
-    { id: 'solicitud', titulo: 'Solicitud de muestra de aceite', detalle: 'Planilla del laboratorio con los datos de cada equipo ya cargados.', url: 'solicitud.html', icono: 'aceite' }
+    { id: 'solicitud', titulo: 'Solicitud de muestra de aceite', detalle: 'Planilla del laboratorio con los datos de cada equipo ya cargados.', url: 'solicitud.html', icono: 'aceite' },
+    { id: 'consultas', titulo: 'Consultas', detalle: 'Planos, alarmas y puntos RTU de los CCSS.', url: 'consultas.html', icono: 'consultas' }
   ]
 };
