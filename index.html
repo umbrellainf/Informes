@@ -35,6 +35,7 @@ footer button{background:none;border:0;color:#fff;text-decoration:underline;font
 </main>
 <script>
 const IC={informe:'<svg viewBox="0 0 24 24" fill="none" stroke="#003366" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+ consultas:'<svg viewBox="0 0 24 24" fill="none" stroke="#003366" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/></svg>',
  aceite:'<svg viewBox="0 0 24 24" fill="none" stroke="#003366" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.2 6 10.2a6 6 0 0 1-12 0c0-4 6-10.2 6-10.2z"/><path d="M9.5 14a2.6 2.6 0 0 0 2.5 2.4"/></svg>'};
 const A=window.APP;document.getElementById('t').textContent=A.nombre;document.getElementById('s').textContent=A.subtitulo;
 document.getElementById('mods').innerHTML=A.modulos.map(m=>`<a class="cd" href="${m.url}"><div class="ic">${IC[m.icono]||IC.informe}</div><div><b></b><span></span></div><div class="fl">›</div></a>`).join('');

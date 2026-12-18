@@ -1,0 +1,209 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<script src="js/menu.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#003366">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Consultas">
+<title>Consultas – Planos y alarmas</title>
+<style>
+:root{--bg:#e9edf2;--fg:#1c2733;--pn:#fff;--bd:#c9d3df;--mut:#5b6876;--acc:#003366;--hl:#eef3f9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--fg:#e6edf5;--pn:#19222c;--bd:#33414f;--mut:#9aa8b8;--acc:#8fb8e8;--hl:#1f2a36;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px Calibri,Arial,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:24px;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--pn)}
+button,select,input{font:inherit}
+button{background:var(--pn);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:6px 11px;cursor:pointer}
+button.p,button[aria-pressed=true]{background:#003366;color:#fff;border-color:#003366}
+#bar{position:sticky;top:env(safe-area-inset-top,0px);margin:0 -16px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--bd)}
+#bar b.tl{margin-right:auto}
+.w{max-width:1000px;margin:0 auto}
+#pick{margin:10px auto 0;background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:10px 12px}
+#q{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--pn);color:var(--fg);margin-top:8px}
+#q:focus{outline:2px solid #003366;outline-offset:-1px}
+.sub{font-size:12px;color:var(--mut);margin-top:6px}
+.f{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+select{padding:6px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--pn);color:var(--fg);max-width:100%}
+.ex{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;font-size:12px;color:var(--mut);align-items:center}
+.ex button{padding:1px 8px;font-size:12px}
+details.opt>summary{cursor:pointer;font-size:13px;color:var(--acc);margin-top:8px;display:flex;align-items:center;gap:6px}
+details.opt>summary .badge{background:#003366;color:#fff;border-radius:10px;padding:0 7px;font-size:11px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:8px 0 6px;min-height:18px}
+#n{font-size:13px;color:var(--mut)}
+.sum{background:var(--pn);border:1px solid var(--bd);border-left:4px solid #003366;border-radius:8px;padding:8px 12px;margin:0 0 8px;font-size:13px}
+.warn{border-left-color:#c25e00}
+#list>h2.sep{font-size:14px;margin:14px 0 6px;color:var(--mut)}
+.it{border:1px solid var(--bd);border-radius:8px;background:var(--pn);margin-bottom:6px}
+.it[open]{border-color:#003366}
+.it>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:14px minmax(80px,120px) minmax(110px,170px) 1fr auto;gap:2px 10px;align-items:center;padding:8px 10px;min-height:42px}
+.it>summary::-webkit-details-marker{display:none}
+.it>summary::before{content:'▸';color:var(--acc);font-size:12px;transition:transform .15s}.it[open]>summary::before{transform:rotate(90deg)}
+.it .s1{font-weight:700;font-size:15px}.it .s2{font-size:13px;font-weight:700;color:var(--acc)}.it .s3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it .s4{font-size:12px;color:var(--mut);white-space:nowrap;text-align:right}
+.it .bdy{padding:4px 14px 10px 34px;border-top:1px solid var(--bd)}
+.it .bdy p{margin:5px 0}
+.ty,.r{font-size:12px;color:var(--mut)}.nt{font-size:12px;color:#a04a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nt,:root:not([data-theme="light"]) .no{color:#ffb766}:root:not([data-theme="light"]) .ok{color:#6fe0a0}}
+.loc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px;border-top:1px solid var(--bd);padding-top:8px}
+.loc div{font-size:12px;color:var(--mut)}.loc b{display:block;font-size:14px;color:var(--fg)}
+.ok{color:#0b7a3b}.no{color:#a04a00}
+ol.ch{list-style:none;margin:8px 0 0;padding:0;border-left:3px solid #003366}
+ol.ch li{position:relative;padding:5px 0 7px 14px}ol.ch li::before{content:'';position:absolute;left:-8px;top:10px;width:11px;height:11px;border-radius:50%;background:var(--pn);border:3px solid #003366}
+ol.ch li.bd::before{background:#003366}
+ol.ch .k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+ol.ch a{color:var(--acc);font-size:12px;font-weight:700}
+.go{font-size:12px;margin-top:6px;color:var(--acc);border-color:#003366}
+.more{display:block;width:100%;margin:8px 0 20px}[hidden]{display:none!important}
+.vac{margin:14px auto 0;background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:16px;text-align:center}.vac p{margin:6px 0}.vac .r{max-width:560px;margin:8px auto 0}
+#info{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:var(--mut);margin-top:6px}#info b{color:var(--fg)}#info button{padding:1px 8px;font-size:12px}
+#msg{max-width:1000px;margin:6px auto 0;font-size:13px;min-height:0}#msg.e{color:#b00020}#msg.k{color:#0b7a3b}
+.docs{border-top:1px solid var(--bd);padding:12px 0 20px;font-size:12px;color:var(--mut)}
+@media(max-width:640px){#q{font-size:16px}.it>summary{grid-template-columns:14px 1fr auto}.it .s2,.it .s3,.it .s4{grid-column:2/4}.it .s3{white-space:normal}.it .s4{text-align:left}.it .bdy{padding-left:14px}.loc{grid-template-columns:repeat(2,minmax(0,1fr))}button{padding:8px 12px}.ex button{padding:4px 10px}}
+</style></head><body>
+<div id="bar"><b class="tl">Consultas</b><span id="tabs" hidden><button id="tI" aria-pressed="true">Índice de planos</button> <button id="tR" aria-pressed="false">Alarmas y recorridos</button></span><button id="bc">📂 Cargar datos</button><input type="file" id="fi" accept=".json,application/json,text/plain" hidden></div>
+<div id="msg"></div>
+<div class="w vac" id="vac" hidden><p><b>No hay datos cargados en este equipo.</b></p><p>Tocá <b>📂 Cargar datos</b> y elegí el archivo <b>consultas-CCSS-vN.json</b>.</p><p class="r">El archivo queda guardado solo en este celular o PC (no se sube a ningún lado). Para actualizar, cargá la versión nueva y reemplaza a la anterior.</p><p><button class="p" id="bc2">📂 Cargar datos</button></p></div>
+<div class="w" id="app" hidden>
+<div id="pick">
+<input id="q" type="search" placeholder="Ej.: -K3, bobina de cierre, SF6, Castell, 6A…" autocomplete="off" aria-label="Buscar">
+<div class="sub" id="alc"></div><div id="info"></div>
+<details class="opt" id="opt"><summary>Filtros y ejemplos <span class="badge" id="nb" hidden></span></summary>
+<div class="f"><select id="fe" aria-label="Equipo"></select><select id="ft" aria-label="Tipo"></select><select id="fd" aria-label="Documento"></select><select id="fh" aria-label="Hoja"></select></div>
+<div class="ex" id="exr" hidden>Probá: <button>falta tension 6B</button><button>gas bajo 52</button><button>termica</button><button>secc maniobra</button><button>bomba 6A</button><button>gas, c5ez</button><button>hidrogeno c4ez</button><button>calefacion</button></div>
+<div class="ex" id="ex">Probá: <button>k11</button><button>-K1</button><button>bobina apertura 52</button><button>SF6 baja densidad</button><button>RTU</button><button>Castell</button><button>disparo 6A</button><button>selector local remoto</button><button>K50</button><button>2014</button></div>
+</details>
+</div>
+<div class="tools"><div id="n"></div><div><button id="xa">Expandir todo</button> <button id="xc">Contraer todo</button></div></div><div id="sum"></div><div id="list"></div><button class="more" id="more" hidden></button>
+<div class="docs" id="docs"></div>
+</div>
+<script>function arrancar(CONSULTAS){
+const D=CONSULTAS.D;
+const RC=CONSULTAS.RC;
+let mode='i';
+const sd=d=>d.startsWith('E-EZ')?d.slice(12,18):d.startsWith('PLC')?'PLC AC 800':'BD RTU';
+const DOCS=(CONSULTAS.documentos||[]).map(d=>[d.id,d.desc]);
+const N=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const K=s=>N(s).replace(/[-+]/g,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+D.forEach((r,i)=>r.i=i);const RI={};RC.forEach(r=>{r._=K([r.funcion,r.equipo,r.rele,r.punto,r.bdtxt,r.estado,...r.steps.map(s=>s.x)].join(' '));r.steps.forEach(s=>{if(!RI[s.i])RI[s.i]=r.id})});D.forEach(r=>r._=K([r.tag,r.tipo,r.equipo,r.desc,r.funcion,r.hoja,r.hoja_titulo,r.refs,r.nota,r.doc].join(' ')));
+const $=i=>document.getElementById(i);
+const opt=(el,lab,vals)=>el.innerHTML=`<option value="">${lab}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+const uniq=k=>[...new Set(D.map(r=>r[k]))].sort();
+opt($('fe'),'Todos los equipos',uniq('equipo'));opt($('fd'),'Todos los documentos',uniq('doc'));opt($('ft'),'Todos los tipos',uniq('tipo'));
+$('fh').innerHTML='<option value="">Todas las hojas</option>'+[...new Map(D.map(r=>[r.doc+'|'+r.hoja,r.hoja_titulo]))].sort().map(([h,t])=>`<option value="${esc(h)}">${esc(sd(h.split('|')[0]))} hoja ${esc(h.split('|')[1])} – ${esc(t)}</option>`).join('');
+$('docs').innerHTML='<b>Documentos indexados</b><br>'+DOCS.map(d=>esc(d[0])+' — '+esc(d[1])).join('<br>')+'<br><br>Zona = cuadrícula del plano (letra fila A–D, número columna 1–6). Pág. = página del PDF (los planos no están en la app; buscalos en el PDF original). Las funciones marcadas como inferidas conviene confirmarlas con el manual del fabricante.';
+let rows=D;
+function score(r,q){const tg=K(r.tag),tk=q.join('');if(tg==tk)return 4;const ws=tg.split(/[\s\/()]+/);if(q.some(w=>ws.includes(w))||tg.endsWith(tk))return 3;if(tg.includes(tk))return 2;return 1}
+const loc1=r=>r.src=='plc'?`PLC AC 800 · hoja ${esc(r.hoja)} · fila ${r.pag} · ${esc(r.zona)}`:r.src?`BD · ${esc(r.hoja)} · ${esc(r.zona)}`:`${esc(sd(r.doc))} · hoja ${esc(r.hoja)} · pág. ${r.pag} · ${esc(r.zona)}`;
+function card(r){return `<details class="it" id="r${r.i}"><summary><span class="s1">${esc(r.tag)}</span><span class="s2">${esc(r.equipo)}</span><span class="s3">${esc(r.desc)}</span><span class="s4">${loc1(r)}</span></summary><div class="bdy">
+<p class="ty">${esc(r.tipo)}</p><p><b>Función:</b> ${esc(r.funcion)}</p>
+${r.refs?`<p class="r">${esc(r.refs)}</p>`:''}${r.nota?`<p class="nt">${esc(r.nota)}</p>`:''}
+<div class="loc"><div>Documento<b style="font-size:12px">${esc(r.doc)}</b></div><div>${r.src=='xls'?'Módulo':'Hoja'}<b>${esc(r.hoja)}</b></div><div>${r.src?'Fila Excel':'Pág. PDF'}<b>${r.pag}</b></div><div>Zona<b>${esc(r.zona)}</b></div></div>
+<p class="r">${esc(r.hoja_titulo)}</p>${RI[r.i]?`<button class="go" data-rec="${RI[r.i]}">Ver recorrido de la alarma →</button>`:''}</div></details>`}
+const PAGE=30;let lim=PAGE,lastQ='';
+function pager(n){const b=$('more');b.hidden=n<=lim;b.textContent=`Ver ${Math.min(PAGE,n-lim)} más (quedan ${n-lim})`}
+const SYN=[['sf6','gas','densidad','densostato','presion','hexafluoruro'],['tension','voltaje','alimentacion','vcc','vca','supervision','monitor','sup','energia'],['falta','perdida','ausencia','sin','fta','fcc'],['bomba','hidraulica','hidraulico','aceite'],['motor','mot'],['calefaccion','calef','resistencia','calentador','calefactor'],['termica','termomagnetica','termico','termicas','automatico','llave','disyuntor','aut','termomag'],['local','loc'],['remoto','distancia','telecomando'],['bloqueo','bloqueado','bloq','bloqueada','bloquea','inhibido'],['seccionador','secc','seccionadores','sec'],['tierra','pat','puesta'],['linea','lin'],['maniobra','maniobrando','curso','movimiento','operando'],['falla','averia','defecto','error','fallo','alarma','actuada','actuado','actuo'],['bajo','baja','minimo','min','low','bajos'],['alto','alta','maximo','max','high'],['tiempo','excedido','temporizado','timeout','demora'],['cierre','cerrar','cerrado'],['disparo','apertura','disp','abrir','trip','abierto'],['mando','comando','control'],['hidrogeno','h2'],['temperatura','temp','sobretemperatura','caliente'],['cortocircuito','cortocirc','cort','corto'],['proteccion','prot','pcs','rele'],['agua','refrigeracion','refrig','enfriamiento']];
+const SY={};SYN.forEach(g=>g.forEach(w=>(SY[w]=SY[w]||[]).push(...g)));SY.gas.push('hidrogeno');
+const STOP=new Set('de la el los las en del por y a al con un una que se es su para hay o'.split(' '));
+const EQW={'6a':'6A','6b':'6B','52':'52'};
+const BDA=CONSULTAS.BDA;
+const BDD='BD RTU EZ-500KV V29 (Normalización 09-M-CTR-01)';
+BDA.forEach(x=>{if(x[9])return;RC.push({id:'bd'+x[0],kind:'bd',funcion:x[1]||x[2],equipo:x[3]||'RTU',rele:'',punto:x[0],bdtxt:x[1],bdorig:x[2],estado:'Solo en la BD',alias:'',
+ steps:[{t:'Punto BD',x:`${x[1]||x[2]} · texto original: ${x[2]} · módulo ${x[4]} borne ${x[5]} · responsable: ${x[7]}`,doc:BDD,hoja:x[4],pag:x[6],zona:'Borne '+x[5],i:x[8]}]})});
+const EQSET=new Set(RC.map(r=>K(r.equipo)).filter(e=>e&&!/^(interruptor|seccionador|llaves|rtu)/.test(e)));
+function lev(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));lo=Math.min(lo,c[j])}if(lo>m)return m+1;p=c}return p[b.length]}
+const tok=s=>N(s).replace(/[-+]/g,'').split(/[^a-z0-9ñ]+/).filter(Boolean);
+RC.forEach(r=>{r.P=[...new Set(tok([r.funcion,r.alias,r.equipo,r.rele,r.punto,r.bdtxt,r.bdorig||''].join(' ')))];r.S=r.kind=='rec'?[...new Set(tok(r.steps.map(s=>s.x).join(' ')))]:[];r.EQ=new Set(tok(r.equipo+' '+r.bdtxt+' '+(r.bdorig||'')));r.KE=K(r.equipo)});
+function ws1(w,T){if(T.includes(w))return[1,w];const num=/\d/.test(w);if(w.length>=3)for(const t of T)if(t.startsWith(w))return[.95,t];
+ for(const y of SY[w]||[])if(y!=w&&(T.includes(y)||(y.length>=4&&T.some(t=>t.startsWith(y)))))return[.8,y];
+ if(num)return[0,''];const m=w.length>=7?2:w.length>=4?1:0;if(m)for(const t of T)if(t.length>=3&&lev(w,t,m)<=m)return[.65,t];
+ if(m)for(const y of SY[w]||[])for(const t of T)if(y.length>=4&&lev(y,t,1)<=1)return[.55,t];
+ return[0,'']}
+function wscore(w,r){const a=ws1(w,r.P);if(a[0])return a;const b=ws1(w,r.S);return[b[0]*.5,b[1]]}
+function rmatch(r,ws,eqs){let sc=0,why=[];for(const w of ws){const[v,t]=wscore(w,r);sc+=v;if(v&&t!=w)why.push(w+'→'+t)}
+ sc=ws.length?sc/ws.length:1;
+ for(const e of eqs){const ex=EQW[e]?r.equipo=='Interruptor '+EQW[e]:r.KE==e;const gr=r.EQ.has(e);
+  const f=ex?1:gr?.5:0;sc=ws.length?(f?sc*.7+.3*f:sc*.2):f}
+ return{sc,why}}
+function rdraw(){
+ const raw=N($('q').value).replace(/[-+]/g,'').split(/[^a-z0-9ñ]+/).filter(w=>w&&!STOP.has(w)),e=$('fe').value;
+ const q0=raw.length;const eqs=raw.filter(w=>EQW[w]||EQSET.has(w)),ws=raw.filter(w=>!EQW[w]&&!EQSET.has(w));
+ let L=q0?RC.map(r=>({r,...rmatch(r,ws,eqs)})):RC.filter(r=>r.kind=='rec').map(r=>({r,sc:1,why:[]}));
+ const q=raw.length;
+ if(q){L=L.filter(x=>x.sc>=.45);L.sort((a,b)=>b.sc-a.sc||(a.r.kind=='rec'?0:1)-(b.r.kind=='rec'?0:1))}
+ const out=e?L.filter(x=>x.r.equipo!=e):[];if(e)L=L.filter(x=>x.r.equipo==e);
+ const con=RC.filter(r=>r.kind=='rec'&&r.punto).length,nr=RC.filter(r=>r.kind=='rec').length;
+ $('n').innerHTML=q?`${L.length} posible${L.length==1?'':'s'} alarma${L.length==1?'':'s'}, de la más a la menos parecida`:`${L.length} recorridos · ${con} de ${nr} terminan en un punto de la BD · escribí una alarma como la recuerdes para ver también las ${RC.length-nr} que solo están en la BD`;
+ const pc=x=>Math.round(Math.min(1,x.sc)*100);
+ $('sum').innerHTML=(out.length?`<div class="sum warn">Con tu filtro de equipo quedan afuera ${out.length}: <b>${[...new Set(out.map(x=>x.r.equipo))].map(esc).join(', ')}</b></div>`:'')+
+ (false?`<div class="sum"><b>Posibles alarmas para “${esc($('q').value.trim())}”:</b><table class="stack"><thead><tr><th>Parecido</th><th>Alarma</th><th>Equipo</th><th>Relé</th><th>Punto BD</th><th>Dónde</th></tr></thead><tbody>${L.slice(0,10).map(x=>`<tr><td>${pc(x)}%</td><td><a href="#${esc(x.r.id)}" data-scroll="${esc(x.r.id)}">${esc(x.r.funcion)}</a></td><td>${esc(x.r.equipo)}</td><td>${esc(x.r.rele||'—')}</td><td>${esc(x.r.punto||'—')}</td><td>${x.r.kind=='rec'?'Planos + BD':'Solo BD'}</td></tr>`).join('')}</tbody></table>${L.length>10?`<p class="r">y ${L.length-10} más abajo.</p>`:''}</div>`:'')+
+ (q&&!L.length&&!out.length?`<div class="sum">No encontré alarmas parecidas a “${esc($('q').value.trim())}”. Probá con otra palabra (gas, tensión, bomba, térmica, maniobra…) o buscalo en el Índice.</div>`:'')+
+ (!q?`<div class="sum">Escribí la alarma como la recuerdes, aunque sea aproximada: <b>falta tension 6B</b>, <b>gas bajo 52</b>, <b>termica</b>, <b>secc maniobra</b>. Podés combinar varias cosas, con o sin comas: texto, equipo (6A, 6B, 52, C4EZ, C5EZ, T9EZ…), relé (K16), punto BD (2014), borne o cable. Busca en los recorridos del CS4 y en los 7.000 puntos de la BD de toda la E.T. Ezeiza. Tolera errores de tipeo y abreviaturas. Cada recorrido sigue la alarma desde el contacto de origen hasta su punto en la BD de la RTU; el último salto (XR3 → punto BD) se unió por texto equivalente.</div>`:'');
+ rows=L.map(x=>x.r);
+ const SH=L.slice(0,lim);pager(L.length);
+ $('list').innerHTML=SH.map(x=>{const r=x.r;return `<details class="it" id="${esc(r.id)}"${L.length==1?' open':''}><summary><span class="s1">${q?pc(x)+'%':esc(r.rele||'BD')}</span><span class="s2">${esc(r.equipo)}</span><span class="s3">${esc(r.funcion)}</span><span class="s4">${q?esc(r.rele||'')+' ':''}${r.punto?'punto '+esc(r.punto)+' · ':''}<span class="${r.kind=='bd'?'':r.punto?'ok':'no'}">${esc(r.estado)}</span></span></summary><div class="bdy">${x.why.length?`<p class="r">Interpreté: ${x.why.map(esc).join(', ')}</p>`:''}
+<ol class="ch">${r.steps.map(s=>`<li class="${s.t=='Punto BD'?'bd':''}"><div class="k">${esc(s.t)}</div><div>${esc(s.x)}</div>${s.i<0?'<span class="r">':`<a href="#r${s.i}" data-i="${s.i}">`}${esc(sd(s.doc))} · ${s.doc.startsWith('E-EZ')?'hoja '+esc(s.hoja)+' · pág. '+s.pag:s.doc.startsWith('PLC')?'hoja '+esc(s.hoja)+' · fila '+s.pag:'módulo '+esc(s.hoja)+' · fila '+s.pag} · ${esc(s.zona)}${s.i<0?'</span>':'</a>'}</li>`).join('')}</ol>
+${r.kind=='rec'&&r.punto&&r.agrupa>1?`<p class="nt">El punto ${esc(r.punto)} agrupa ${r.agrupa} señales del plano: ${esc(RC.filter(y=>y.kind=='rec'&&y.punto==r.punto).map(y=>y.rele).join(', '))}. Unión por texto equivalente; el paralelo entre bornes XR3 no figura en estos planos.</p>`:''}
+${r.nota&&r.kind=='rec'?`<p class="nt">${esc(r.nota)}</p>`:''}${r.kind=='rec'&&!r.punto&&!r.src?`<p class="nt">La señal llega al panel de RTU, pero no encontré un punto equivalente para el C4EZ en la BD.</p>`:''}${r.kind=='bd'?`<p class="nt">Este punto está en la BD, pero su origen no figura en los planos cargados (EF-406/407 del CS4).</p>`:''}</div></details>`}).join('');
+}
+function draw(keep){
+ if(!keep)lim=PAGE;
+ const nf=['fe','ft','fd','fh'].filter(i=>$(i).value&&!(mode=='r'&&i!='fe')).length;$('nb').hidden=!nf;$('nb').textContent=nf+' activo'+(nf>1?'s':'');
+ if(mode=='r')return rdraw();
+ const q=K($('q').value).split(/\s+/).filter(Boolean),e=$('fe').value,t=$('ft').value,h=$('fh').value,dd=$('fd').value;
+ const inF=r=>(!e||r.equipo==e)&&(!t||r.tipo==t)&&(!dd||r.doc==dd)&&(!h||r.doc+'|'+r.hoja==h);
+ let all=q.length?D.filter(r=>q.every(w=>r._.includes(w))):D.filter(inF);
+ if(q.length)all.sort((a,b)=>score(b,q)-score(a,q)||a.pag-b.pag);
+ const a1=q.length?all.filter(inF):all, a2=q.length?all.filter(r=>!inF(r)):[];
+ rows=all;
+ let sum='';
+ if(q.length&&all.length){const top=all.filter(r=>score(r,q)>=3);const L=top.length?top:all.slice(0,8);
+  if(0)sum=`<div class="sum"><b>“${esc($('q').value.trim())}” figura en ${L.length} lugar${L.length==1?'':'es'}${top.length?'':' (coincidencias parciales)'}:</b><table class="stack"><thead><tr><th>Tag</th><th>Equipo</th><th>Doc.</th><th>Hoja</th><th>Pág.</th><th>Zona</th><th>Qué es</th></tr></thead><tbody>${L.map(r=>`<tr data-i="${r.i}"><td><a href="#r${r.i}">${esc(r.tag)}</a></td><td>${esc(r.equipo)}</td><td>${esc(sd(r.doc))}</td><td>${esc(r.hoja)}</td><td>${r.pag}</td><td>${esc(r.zona)}</td><td>${esc(r.desc)}</td></tr>`).join('')}</tbody></table></div>`}
+ if(q.length&&!all.length)sum=`<div class="sum">Sin resultados para “${esc($('q').value.trim())}”. Probá con menos palabras o sin guion.</div>`;
+ $('n').innerHTML=all.length+' resultado'+(all.length==1?'':'s')+(q.length&&(e||t||h||dd)?' · la búsqueda incluye todo, también lo que queda fuera de los filtros':'');
+ if(a2.length){const w=[...new Set(a2.map(r=>r.equipo+' ('+sd(r.doc)+' hoja '+r.hoja+')'))];sum=`<div class="sum warn">${a1.length?'También':'Con tu filtro no aparece, pero'} figura en: <b>${w.map(esc).join(', ')}</b></div>`+sum}
+ $('sum').innerHTML=sum;
+ const b1=a1.slice(0,lim),b2=a2.slice(0,Math.max(0,lim-a1.length));pager(a1.length+a2.length);
+ $('list').innerHTML=b1.map(card).join('')+(b2.length?`<h2 class="sep">Fuera de tus filtros (${a2.length})</h2>`+b2.map(card).join(''):'');
+ if(all.length==1)$('list').querySelector('details').open=true;
+}
+$('more').onclick=()=>{lim+=PAGE;draw(true)};
+$('xa').onclick=()=>document.querySelectorAll('#list details').forEach(d=>d.open=true);
+$('xc').onclick=()=>document.querySelectorAll('#list details').forEach(d=>d.open=false);
+let tmr;['q','fe','ft','fd','fh'].forEach(i=>$(i).addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(draw,mode=='r'?160:0)}));
+function setMode(m){mode=m;$('q').placeholder=m=='r'?'Escribí la alarma como la recuerdes: falta tensión 6B, gas bajo 52, térmica…':'Ej.: -K3, bobina de cierre, SF6, Castell, 6A…';$('ex').hidden=m=='r';$('exr').hidden=m!='r';$('tI').setAttribute('aria-pressed',m=='i');$('tR').setAttribute('aria-pressed',m=='r');['ft','fd','fh'].forEach(i=>$(i).hidden=m=='r');draw()}
+$('tI').onclick=()=>setMode('i');$('tR').onclick=()=>setMode('r');
+document.addEventListener('click',ev=>{const g=ev.target.closest('.go');if(g){const r=RC.find(x=>x.id==g.dataset.rec);$('q').value=r.rele+' '+r.equipo;setMode('r');scrollTo(0,0);return}
+ const sc=ev.target.closest('[data-scroll]');if(sc){ev.preventDefault();const el=document.getElementById(sc.dataset.scroll);if(el){el.open=true;el.scrollIntoView({block:'start'})}return}
+ const a=ev.target.closest('ol.ch a');if(a){ev.preventDefault();const i=+a.dataset.i;$('q').value=D[i].tag;setMode('i');setTimeout(()=>{let el=$('r'+i);while(!el&&!$('more').hidden){lim+=PAGE;draw(true);el=$('r'+i)}if(el){el.open=true;el.scrollIntoView({block:'center'});location.hash='r'+i}},0)}});
+document.querySelectorAll('.ex button').forEach(b=>b.addEventListener('click',()=>{$('q').value=b.textContent;$('opt').open=false;draw()}));
+try{const s=localStorage.getItem('consultas_q');if(s)$('q').value=s}catch(e){}
+$('q').addEventListener('input',()=>{try{localStorage.setItem('consultas_q',$('q').value)}catch(e){}});
+draw();
+}</script>
+
+<script>
+// ====== Datos locales: el archivo se carga desde el equipo y queda guardado en IndexedDB (no se sube a ningún lado) ======
+const DBN='consultas-ccss',FMT='consultas-ccss';
+function idb(mode,fn){return new Promise((ok,ko)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onerror=()=>ko(r.error);
+ r.onsuccess=()=>{const db=r.result,tx=db.transaction('d',mode),q=fn(tx.objectStore('d'));tx.oncomplete=()=>{db.close();ok(q&&q.result)};tx.onerror=()=>{db.close();ko(tx.error)}}})}
+const leer=()=>idb('readonly',s=>s.get('actual')),guardar=v=>idb('readwrite',s=>s.put(v,'actual')),borrar=()=>idb('readwrite',s=>s.delete('actual'));
+const msg=(t,c)=>{const m=document.getElementById('msg');m.textContent=t||'';m.className=c||''};
+const fd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(m)return m[3]+'/'+m[2]+'/'+m[1];const d=new Date(s);return isNaN(d)?String(s||''):d.toLocaleDateString('es-AR')};
+function valida(o){if(!o||o.formato!==FMT||!Array.isArray(o.D)||!Array.isArray(o.RC)||!Array.isArray(o.BDA)||!o.version)throw new Error('Ese archivo no es un archivo de datos de Consultas.');return o}
+async function cargar(f){if(!f)return;msg('Leyendo '+f.name+'…');
+ try{const o=valida(JSON.parse(await f.text()));const prev=await leer().catch(()=>null);o.cargado=new Date().toISOString();o.archivo=f.name;await guardar(o);
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  sessionStorage.setItem('consultas_msg',(prev?`Reemplazado: v${prev.version} → v${o.version}`:`Cargado: v${o.version}`)+(prev&&+o.version<+prev.version?' (ojo: es más vieja que la anterior)':''));location.reload()}
+ catch(e){msg(e instanceof SyntaxError?'No se pudo leer el archivo (no es un JSON válido).':e.message,'e')}}
+const fi=document.getElementById('fi');fi.onchange=()=>{cargar(fi.files[0]);fi.value=''};
+document.getElementById('bc').onclick=document.getElementById('bc2').onclick=()=>fi.click();
+(async()=>{let o=null;try{o=await leer()}catch(e){msg('Este navegador no permite guardar datos locales (¿modo incógnito?).','e')}
+ const m=sessionStorage.getItem('consultas_msg');if(m){sessionStorage.removeItem('consultas_msg');msg(m,'k')}
+ if(!o){document.getElementById('vac').hidden=false}
+ else{document.getElementById('app').hidden=false;document.getElementById('tabs').hidden=false;document.getElementById('bc').textContent='📂 Cambiar datos';
+  document.getElementById('alc').textContent=o.alcance||'';
+  document.getElementById('info').innerHTML=`<span>Datos <b>v${String(o.version).replace(/[<&]/g,'')}</b> del ${fd(o.fecha)} · ${(o.documentos||[]).length} documentos · cargado el ${fd(o.cargado)}</span><button id="bq">Quitar datos de este equipo</button>`;
+  document.getElementById('bq').onclick=async()=>{if(!confirm('¿Borrar los datos de Consultas de este equipo? Después podés volver a cargar el archivo.'))return;await borrar();sessionStorage.setItem('consultas_msg','Datos borrados de este equipo.');location.reload()};
+  arrancar(o)}
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+</script>
+</body></html>
